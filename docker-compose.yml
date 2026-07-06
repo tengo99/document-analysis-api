@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  # MySQL 8.0 데이터베이스
+  mysql:
+    image: mysql:8.0
+    container_name: document-analysis-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: document_analysis
+      MYSQL_USER: document_user
+      MYSQL_PASSWORD: document_password
+      TZ: 'UTC'
+    ports:
+      - "3307:3306"
+    volumes:
+      # MySQL 데이터 영속화
+      - mysql-data:/var/lib/mysql
+      # 초기화 스크립트 (선택사항)
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - document-analysis-network
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "document_user", "-pdocument_password" ]
+      timeout: 20s
+      retries: 10
+      interval: 10s
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    restart: unless-stopped
+
+  # Redis 7.0 캐시
+  redis:
+    image: redis:7-alpine
+    container_name: document-analysis-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      # Redis 데이터 영속화
+      - redis-data:/data
+    networks:
+      - document-analysis-network
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      timeout: 10s
+      retries: 5
+      interval: 5s
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    restart: unless-stopped
+
+networks:
+  document-analysis-network:
+    driver: bridge
+
+volumes:
+  mysql-data:
+    driver: local
+  redis-data:
+    driver: local

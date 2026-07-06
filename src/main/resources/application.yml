@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: document-analysis-api
+
+  datasource:
+    url: jdbc:mysql://localhost:3307/document_analysis?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: document_user
+    password: document_password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 60000ms
+
+  # SpringDoc OpenAPI 설정
+  webjar:
+    webjars-resource-path: /webjars/
+
+server:
+  port: 8080
+
+logging:
+  level:
+    root: INFO
+    com.longvaca.document_analysis_api: DEBUG
+    org.hibernate.SQL: DEBUG
+
+# SpringDoc OpenAPI Swagger 설정
+springdoc:
+  swagger-ui:
+    # Swagger UI 경로
+    path: /swagger-ui.html
+    # 태그 정렬
+    tags-sorter: alpha
+    # 작업 정렬
+    operations-sorter: method
+    # 파라미터 정렬
+    display-request-duration: true
+  
+  # OpenAPI 기본 정보
+  api-docs:
+    path: /v3/api-docs
+  
+  # 작업 조건 필터
+  show-actuator: true
+  
+  # 경로 표시 여부
+  show-login-endpoint: true
+
+app:
+  name: AI Document Analysis API
+  version: 1.0.0-SNAPSHOT
