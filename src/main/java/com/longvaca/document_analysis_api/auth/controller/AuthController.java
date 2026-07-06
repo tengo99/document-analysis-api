@@ -1,5 +1,7 @@
 package com.longvaca.document_analysis_api.auth.controller;
 
+import com.longvaca.document_analysis_api.auth.dto.LoginRequest;
+import com.longvaca.document_analysis_api.auth.dto.LoginResponse;
 import com.longvaca.document_analysis_api.auth.dto.SignupRequest;
 import com.longvaca.document_analysis_api.auth.dto.SignupResponse;
 import com.longvaca.document_analysis_api.auth.service.AuthService;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/auth")
@@ -23,5 +26,10 @@ public class AuthController {
     @ResponseStatus(HttpStatus.CREATED)
     public SignupResponse signup(@Valid @RequestBody SignupRequest request) {
         return authService.signup(request);
+    }
+
+    @PostMapping("/login")
+    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED, "Login is not implemented yet");
     }
 }
