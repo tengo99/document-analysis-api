@@ -60,3 +60,6 @@ springdoc:
 app:
   name: AI Document Analysis API
   version: 1.0.0-SNAPSHOT
+  jwt:
+    secret: ${JWT_SECRET:local-development-jwt-secret-key-for-document-analysis-api-please-change}
+    access-token-expiration-milliseconds: ${JWT_ACCESS_TOKEN_EXPIRATION_MILLISECONDS:3600000}

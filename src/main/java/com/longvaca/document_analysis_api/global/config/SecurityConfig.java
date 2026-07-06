@@ -1,7 +1,11 @@
 package com.longvaca.document_analysis_api.global.config;
 
+import com.longvaca.document_analysis_api.auth.security.CustomUserDetailsService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -28,11 +32,15 @@ public class SecurityConfig {
      * @throws Exception 설정 중 발생 가능한 예외
      */
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            DaoAuthenticationProvider daoAuthenticationProvider
+    ) throws Exception {
         http
                 // CSRF 비활성화 (개발 단계)
                 // 주의: 프로덕션에서는 CSRF 보호를 활성화해야 합니다
                 .csrf(csrf -> csrf.disable())
+                .authenticationProvider(daoAuthenticationProvider)
                 
                 // 권한 설정
                 .authorizeHttpRequests(authz -> authz
@@ -61,7 +69,8 @@ public class SecurityConfig {
                 
                 // HTTP Basic 인증 활성화 (테스트 용도)
                 // 향후 JWT 토큰 기반 인증으로 변경될 예정
-                .httpBasic(basic -> {})
+                .httpBasic(httpBasic -> httpBasic.disable())
+                .formLogin(formLogin -> formLogin.disable())
                 
                 // 기본 설정
                 .headers(headers -> headers.frameOptions(frame -> frame.disable()));
@@ -80,5 +89,20 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(12);
+    }
+
+    @Bean
+    public DaoAuthenticationProvider daoAuthenticationProvider(
+            CustomUserDetailsService customUserDetailsService,
+            PasswordEncoder passwordEncoder
+    ) {
+        DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider(customUserDetailsService);
+        authenticationProvider.setPasswordEncoder(passwordEncoder);
+        return authenticationProvider;
+    }
+
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
+        return authenticationConfiguration.getAuthenticationManager();
     }
 }
