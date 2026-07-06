@@ -1,18 +1,16 @@
-version: '3.8'
-
 services:
   # MySQL 8.0 데이터베이스
   mysql:
     image: mysql:8.0
     container_name: document-analysis-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: root_password
-      MYSQL_DATABASE: document_analysis
-      MYSQL_USER: document_user
-      MYSQL_PASSWORD: document_password
-      TZ: 'UTC'
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: ${MYSQL_TZ:-UTC}
     ports:
-      - "3307:3306"
+      - "${MYSQL_HOST_PORT:-3307}:3306"
     volumes:
       # MySQL 데이터 영속화
       - mysql-data:/var/lib/mysql
@@ -21,7 +19,7 @@ services:
     networks:
       - document-analysis-network
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "document_user", "-pdocument_password" ]
+      test: [ "CMD-SHELL", "mysqladmin ping -h localhost -u$${MYSQL_USER} -p$${MYSQL_PASSWORD}" ]
       timeout: 20s
       retries: 10
       interval: 10s
